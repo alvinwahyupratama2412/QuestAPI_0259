@@ -7,11 +7,17 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.au.pertemuan11.uicontroller.route.DestinasiDetail
+import com.au.pertemuan11.uicontroller.route.DestinasiEdit
 import com.au.pertemuan11.uicontroller.route.DestinasiEntry
 import com.au.pertemuan11.uicontroller.route.DestinasiHome
+import com.au.pertemuan11.uicontroller.view.DetailSiswaScreen
+import com.au.pertemuan11.uicontroller.view.EditSiswaScreen
 import com.au.pertemuan11.uicontroller.view.EntrySiswaScreen
 import com.au.pertemuan11.uicontroller.view.HomeScreen
 import com.au.pertemuan11.uicontroller.viewmodel.HomeViewModel
@@ -55,6 +61,9 @@ fun HostNavigasi(
                 navigateToItemEntry = {
                     navController.navigate(DestinasiEntry.route)
                 },
+                onItemClick = { idSiswa ->
+                    navController.navigate("${DestinasiDetail.route}/$idSiswa")
+                },
                 viewModel = homeViewModel
             )
         }
@@ -66,6 +75,35 @@ fun HostNavigasi(
                 },
                 onSaveSuccess = {
                     navController.previousBackStackEntry?.savedStateHandle?.set("refresh_siswa", true)
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = DestinasiDetail.routerWithArgs,
+            arguments = listOf(navArgument(DestinasiDetail.itemIdArg) { type = NavType.IntType })
+        ) {
+            DetailSiswaScreen(
+                navigateToEditItem = { idSiswa ->
+                    navController.navigate("${DestinasiEdit.route}/$idSiswa")
+                },
+                navigateBack = {
+                    navController.previousBackStackEntry?.savedStateHandle?.set("refresh_siswa", true)
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = DestinasiEdit.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiEdit.itemIdArg) { type = NavType.IntType })
+        ) {
+            EditSiswaScreen(
+                navigateBack = {
+                    navController.popBackStack()
+                },
+                onNavigateUp = {
                     navController.popBackStack()
                 }
             )

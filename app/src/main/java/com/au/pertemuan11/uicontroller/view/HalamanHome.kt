@@ -42,6 +42,7 @@ import com.au.pertemuan11.uicontroller.viewmodel.StatusUiSiswa
 @Composable
 fun HomeScreen(
     navigateToItemEntry: () -> Unit,
+    onItemClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
@@ -72,6 +73,7 @@ fun HomeScreen(
         HomeBody(
             statusUiSiswa = viewModel.listSiswa,
             retryAction = viewModel::loadSiswa,
+            onItemClick = onItemClick,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -83,6 +85,7 @@ fun HomeScreen(
 fun HomeBody(
     statusUiSiswa: StatusUiSiswa,
     retryAction: () -> Unit,
+    onItemClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     when (statusUiSiswa) {
@@ -103,6 +106,7 @@ fun HomeBody(
             } else {
                 DaftarSiswa(
                     itemSiswa = statusUiSiswa.siswa,
+                    onItemClick = onItemClick,
                     modifier = modifier
                 )
             }
@@ -152,6 +156,7 @@ fun ErrorScreen(
 @Composable
 fun DaftarSiswa(
     itemSiswa: List<DataSiswa>,
+    onItemClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -165,6 +170,7 @@ fun DaftarSiswa(
         ) { _, person ->
             ItemSiswa(
                 siswa = person,
+                onItemClick = onItemClick,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = dimensionResource(id = R.dimen.padding_small) / 2)
@@ -176,10 +182,12 @@ fun DaftarSiswa(
 @Composable
 fun ItemSiswa(
     siswa: DataSiswa,
+    onItemClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier,
+        onClick = { onItemClick(siswa.id) },
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
