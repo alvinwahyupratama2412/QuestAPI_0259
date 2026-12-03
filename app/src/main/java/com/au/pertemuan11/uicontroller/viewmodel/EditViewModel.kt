@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.au.pertemuan11.repositori.RepositoryDataSiswa
 import com.au.pertemuan11.uicontroller.route.DestinasiDetail
 import kotlinx.coroutines.launch
+import okhttp3.Response
 
 class EditViewModel(savedStateHandle: SavedStateHandle,
     private val repositoryDataSiswa: RepositoryDataSiswa): ViewModel() {
@@ -35,6 +36,20 @@ class EditViewModel(savedStateHandle: SavedStateHandle,
     private fun validasiInput(uiState: DetailSiswa = uiStateSiswa.detailSiswa): Boolean{
         return with(uiState){
             nama.isNotBlank() && alamat.isNotBlank() && alamat.isNotBlank() && telpon.isNotBlank()
+        }
+    }
+
+    suspend fun editStatusSiswa(){
+        if(validasiInput(uiStateSiswa.detailSiswa)){
+            val call: Response<Void> = repositoryDataSiswa.editSatuSiswa(
+                idSiswa,
+                uiStateSiswa.detailSiswa.toDataSiswa()
+            )
+            if (call.isSuccessful){
+                println("Update Sukses : ${call.message()}")
+            }else{
+                println("Update Error : ${call.errorBody}")
+            }
         }
     }
 }
